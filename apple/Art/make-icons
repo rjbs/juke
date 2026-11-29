@@ -2,7 +2,7 @@
 use v5.36;
 
 # Builds the app icon set from Art/icon.png.  The artwork is drawn to the
-# icon's own rounded-square shape, so it's trimmed of its margin and
+# icon's own rounded-square shape, so it's cropped to that shape and
 # stretched to fill the whole icon, which the system then clips.  What it
 # leaves transparent -- its corners, which are a little rounder than the
 # system's, the gaps between tubes, and the disc's hole -- becomes black:
@@ -15,12 +15,14 @@ my $color  = q{black};
 
 my $full = "$set/icon-1024.png";
 
-# The artwork's edges, found from its alpha alone.  -trim compares colors,
-# and transparent pixels needn't share one, so it left uneven margins and
-# the art off center.  The threshold passes over faint wisps of
-# antialiasing.  -- claude, 2026-10-28
-chomp(my $bounds = `magick $source -alpha extract -threshold 25% -format %@ info:`);
-$bounds =~ /\A[0-9]+x[0-9]+\+[0-9]+\+[0-9]+\z/ or die "couldn't find the artwork's edges\n";
+# The rounded square's edges, leaving out the clasps that stand past them
+# on each side, which are clipped off.  These were measured from the alpha
+# along lines between the clasps and the corners: the body spans
+# 1104x1085+75+83 at half opacity, and two pixels more come off each side
+# so that its antialiased rim doesn't fringe the icon with black.  The
+# whole artwork, clasps and all, is still Art/icon.png, for any use that
+# isn't an Apple icon.  -- claude, 2026-11-29
+my $bounds = q{1100x1081+77+85};
 
 system(
   'magick', '-size', '1024x1024', "xc:$color",
