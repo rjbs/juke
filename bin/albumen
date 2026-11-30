@@ -16,7 +16,7 @@ albumen - fill a playlist with whole albums due for a listen
 
 =head1 SYNOPSIS
 
-  albumen [--url https://juke.tail0324d.ts.net] [--dry-run] [--interactive] [--verbose]
+  albumen [--url URL] [--dry-run] [--interactive] [--verbose]
           [--source 'Regularer'] [--target 'Albumen']
 
 =head1 DESCRIPTION
@@ -44,15 +44,19 @@ C<--interactive> asks about each album before taking it.  C<--dry-run>
 prints what it would do and writes nothing.  C<--verbose> also says why
 each album was passed over.
 
+The server is named by C<--url>, or by C<$JUKE_URL> when that is
+omitted; one of the two is required.
+
 There is no authentication to arrange: the server admits a request from
 a tailnet login it allows.
 
 =cut
 
-my %opt = (url => 'https://juke.tail0324d.ts.net', source => 'Regularer', target => 'Albumen');
+my %opt = (url => $ENV{JUKE_URL}, source => 'Regularer', target => 'Albumen');
 GetOptions(\%opt, 'url=s', 'source=s', 'target=s', 'dry-run|n', 'interactive|i', 'verbose|v', 'help')
   or pod2usage(2);
 pod2usage(0) if $opt{help};
+pod2usage("no server: give --url or set JUKE_URL") unless $opt{url};
 
 my $MIN_TRACKS = 5;
 my $MIN_AGE    = 30 * 86_400;

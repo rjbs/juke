@@ -14,7 +14,7 @@ recreate-smart-playlists - push a set of smart playlists to a Juke server
 
 =head1 SYNOPSIS
 
-  recreate-smart-playlists [--url https://juke.tail0324d.ts.net] [--dry-run] [--only TITLE]
+  recreate-smart-playlists [--url URL] [--dry-run] [--only TITLE]
 
 =head1 DESCRIPTION
 
@@ -38,14 +38,18 @@ explicit.
 A sort of C<random> gets its seed from the server the first time and
 keeps it afterward, so re-running this doesn't reshuffle anything.
 
+The server is named by C<--url>, or by C<$JUKE_URL> when that is
+omitted; one of the two is required.
+
 There is no authentication to arrange: the server admits a request from
 a tailnet login it allows.
 
 =cut
 
-my %opt = (url => 'https://juke.tail0324d.ts.net');
+my %opt = (url => $ENV{JUKE_URL});
 GetOptions(\%opt, 'url=s', 'dry-run|n', 'only=s@', 'help') or pod2usage(2);
 pod2usage(0) if $opt{help};
+pod2usage("no server: give --url or set JUKE_URL") unless $opt{url};
 
 my $JSON = JSON::MaybeXS->new(canonical => 1, utf8 => 0);
 my $true  = JSON::MaybeXS::true;
