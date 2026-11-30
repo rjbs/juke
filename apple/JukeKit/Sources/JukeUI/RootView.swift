@@ -15,6 +15,18 @@ public struct JukeRootView: View {
     Group {
       if let library = model.library, let player = model.player {
         LibraryView(library: library, player: player) { showingSettings = true }
+      } else if model.serverURL.isEmpty {
+        ContentUnavailableView {
+          Label("No server", systemImage: "server.rack")
+        } description: {
+          Text("Tell Juke which server to sync from.")
+        } actions: {
+          #if os(macOS)
+          SettingsLink { Text("Settings…") }
+          #else
+          Button("Settings…") { showingSettings = true }
+          #endif
+        }
       } else if let openFailure = model.openFailure {
         ContentUnavailableView {
           Label("Can't reach the server", systemImage: "wifi.exclamationmark")
@@ -52,7 +64,7 @@ struct SettingsView: View {
     NavigationStack {
       Form {
         Section {
-          TextField("Server", text: $draft, prompt: Text(AppModel.defaultServer))
+          TextField("Server", text: $draft, prompt: Text(AppModel.exampleServer))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
             .keyboardType(.URL)
@@ -97,7 +109,7 @@ public struct JukeSettingsView: View {
     Form {
       Section {
         LabeledContent("Server") {
-          Text(model.serverURL)
+          Text(model.serverURL.isEmpty ? "None" : model.serverURL)
             .textSelection(.enabled)
             .multilineTextAlignment(.trailing)
         }
@@ -136,7 +148,7 @@ private struct ServerEditor: View {
     VStack(alignment: .leading, spacing: 12) {
       Text("Server")
         .font(.headline)
-      TextField("Server", text: $draft, prompt: Text(AppModel.defaultServer))
+      TextField("Server", text: $draft, prompt: Text(AppModel.exampleServer))
         .textFieldStyle(.roundedBorder)
         .autocorrectionDisabled()
         .frame(width: 400)

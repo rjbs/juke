@@ -7,7 +7,8 @@ import SwiftUI
 /// music plays on.
 @MainActor @Observable
 public final class AppModel {
-  public static let defaultServer = "https://juke.tail0324d.ts.net"
+  /// A server URL of the right shape, for a field's placeholder.
+  public static let exampleServer = "https://juke.example.ts.net"
 
   /// The server's URL, as the user typed it.
   public private(set) var serverURL: String
@@ -23,7 +24,7 @@ public final class AppModel {
   @ObservationIgnored private var opening: Task<Void, Never>?
 
   public init() {
-    serverURL = UserDefaults.standard.string(forKey: "serverURL") ?? Self.defaultServer
+    serverURL = UserDefaults.standard.string(forKey: "serverURL") ?? ""
   }
 
   /// Opens the library, if nothing has tried yet.
@@ -70,6 +71,7 @@ public final class AppModel {
     library = nil
     player = nil
     openFailure = nil
+    if serverURL.isEmpty { return }
     guard let url = URL(string: serverURL), url.host() != nil else {
       openFailure = "“\(serverURL)” isn't a server URL."
       return
