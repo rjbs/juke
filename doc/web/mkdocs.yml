@@ -38,4 +38,4 @@ theme:
 
 nav:
   - Home: index.md
-  - Object types: types.md
+  - Protocol: protocol.md

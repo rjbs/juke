@@ -10,9 +10,9 @@ Nothing here is mail, so the server defines its own data model: a
 capability, `https://semiotic.systems/jmap/juke`, with four object types
 under it.
 
-- [Object types](types.md): Track, Album, Playlist, and SmartPlaylist, with
-  the properties of each, and where their methods differ from the standard
-  ones of [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620).
+- [The protocol](protocol.md): Track, Album, Playlist, and SmartPlaylist,
+  with the properties of each, and where their methods differ from the
+  standard ones of [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620).
 
 The server is written in Go, on [Gizmo](https://github.com/rjbs/gizmo), a
 library for building JMAP servers.  Its source, and the rest of its design
